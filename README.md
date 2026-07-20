@@ -1,7 +1,7 @@
 En este documento se detalla la funcionalidad del proyecto y procesos que lleva a cabo en cada pantalla.
 --------------------------------------------------------------------------------------------------------
 
-El proyecto está integrado en la carpeta "assets" conteniendo 7 archivos HTML donde se aloja la experiencia del proyecto y con ello en "assets" también se contiene un modulado en subcarpetas "css" y "js".
+El proyecto está integrado en la carpeta "assets" conteniendo 7 archivos HTML donde se aloja la experiencia del proyecto en la carpeta "assets", también se contiene un modulado en subcarpetas "css" y "js".
 
 Empezando por la carpeta "css" se integra el archivo "style.css" el cual contiene todos los aspectos visuales y animaciones para la experiencia final del proyecto.
 
