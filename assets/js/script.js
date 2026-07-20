@@ -240,22 +240,22 @@ function guardarTransaccion(saldo, metodo) {
 
 //actualización de tabla
 function cargarHistorial() {
-  const usuarioLogeado = getUsuarioLogeado();
-  const tabla = document.getElementById("tablaHistorial");
+    const usuarioLogeado = getUsuarioLogeado();
+    const tabla = document.getElementById("tablaHistorial");
 
-  if (!usuarioLogeado || !usuarioLogeado.historial) return;
+    if (!usuarioLogeado || !usuarioLogeado.historial) return;
 
-  tabla.innerHTML = "";
+    tabla.innerHTML = "";
 
-  usuarioLogeado.historial.forEach(transaccion => {
-    const fila = document.createElement("tr");
-    fila.innerHTML = `
-      <td>$${transaccion.saldo.toLocaleString("es-CL")}</td>
-      <td>${transaccion.metodo}</td>
-      <td>${transaccion.fecha}</td>
-    `;
-    tabla.appendChild(fila);
-  });
+    usuarioLogeado.historial.slice().reverse().forEach(transaccion => {
+        const fila = document.createElement("tr");
+        fila.innerHTML = `
+        <td>$${transaccion.saldo.toLocaleString("es-CL")}</td>
+        <td>${transaccion.metodo}</td>
+        <td>${transaccion.fecha}</td>
+        `;
+        tabla.appendChild(fila);
+    });
 }
 
 
