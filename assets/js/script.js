@@ -173,22 +173,6 @@ function logOut(){
         window.location.href = "index.html";
     }, 500);
 }  
-/*
-function agregarFilaHistorial(saldo, metodo) {
-    const tabla = document.getElementById("tablaHistorial");
-    const fila = document.createElement("tr");
-
-    fila.innerHTML = `
-        <td>$${saldo.toLocaleString("es-CL")}</td>
-        <td>${metodo}</td>
-    `;
-
-    tabla.appendChild(fila);
-    let historial = JSON.parse(localStorage.getItem("historialDepositos")) || [];
-    historial.push({ saldo: saldo, metodo: metodo });
-    localStorage.setItem("historialDepositos", JSON.stringify(historial));
-}
-    */
 
 //Función para activar card
 function activarCard(saldo){
@@ -231,12 +215,57 @@ function actualizarSaldoUsuario(nuevoSaldo) {
   localStorage.setItem("usuarioLogeado", JSON.stringify(usuarioLogeado));
 }
 
+//Guarda la transacción
+function guardarTransaccion(saldo, metodo) {
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+  let usuarioLogeado = getUsuarioLogeado();
+
+  usuarios = usuarios.map(u => {
+    if (u.usuario === usuarioLogeado.usuario) {
+      if (!u.historial) u.historial = [];
+      u.historial.push({
+        saldo: saldo,
+        metodo: metodo,
+        fecha: new Date().toLocaleDateString("es-CL")
+      });
+      usuarioLogeado.historial = u.historial;
+    }
+    return u;
+  });
+
+  localStorage.setItem("usuarios", JSON.stringify(usuarios));
+  localStorage.setItem("usuarioLogeado", JSON.stringify(usuarioLogeado));
+}
+
+
+//actualización de tabla
+function cargarHistorial() {
+  const usuarioLogeado = getUsuarioLogeado();
+  const tabla = document.getElementById("tablaHistorial");
+
+  if (!usuarioLogeado || !usuarioLogeado.historial) return;
+
+  tabla.innerHTML = "";
+
+  usuarioLogeado.historial.forEach(transaccion => {
+    const fila = document.createElement("tr");
+    fila.innerHTML = `
+      <td>$${transaccion.saldo.toLocaleString("es-CL")}</td>
+      <td>${transaccion.metodo}</td>
+      <td>${transaccion.fecha}</td>
+    `;
+    tabla.appendChild(fila);
+  });
+}
+
+
+//logica de deposito
 const formDeposito = document.getElementById("formulario-deposito");
 if (formDeposito) {
     function realizarDeposito(event) {
         event.preventDefault();
         const monto = Number(document.getElementById("montoDeposito").value);
-        const metodo = document.getElementById("metodoPago").value;
+        const metodo = "Deposito";
         let usuarioLogeado = getUsuarioLogeado();
         let saldo = usuarioLogeado ? usuarioLogeado.saldo : 0;
 
@@ -251,16 +280,18 @@ if (formDeposito) {
         actualizarSaldo(saldo);
         formDeposito.reset();
         activarCard(saldo);
+        guardarTransaccion(saldo, metodo);
     }
 }
 
+//logica de retiro
 const formRetiro = document.getElementById("formulario-retiro");
 if (formRetiro) {
 
     function realizarRetiro(event) {
         event.preventDefault();
         const monto = Number(document.getElementById("montoRetiro").value);
-        const metodo = document.getElementById("metodoRetiro").value;
+        const metodo = "Retiro";
         let usuarioLogeado = getUsuarioLogeado();
         let saldo = usuarioLogeado ? usuarioLogeado.saldo : 0;
 
@@ -278,9 +309,9 @@ if (formRetiro) {
 
         actualizarSaldoUsuario(saldo);  
         actualizarSaldo(saldo);
-        //agregarFilaHistorial(saldo, metodo); 
         formRetiro.reset();
         activarCard(saldo);
+        guardarTransaccion(saldo, metodo);
     }
 }
 
