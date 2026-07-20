@@ -190,11 +190,11 @@ footer{
   display: inline-block;
   padding: 1px 6px;
   font-size: 12px;
-  color: #ffffff;              
+  color: #26ac6d;              
   text-decoration: none;       
   border: 1px solid #26ac6d;   
   border-radius: 4px;
-  background-color: #02c96cd8; 
+  background-color: #fff; 
   transition: all 0.3s ease;
   cursor: pointer;
 }

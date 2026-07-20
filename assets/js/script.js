@@ -76,7 +76,7 @@ if (formRegistro) {
             errorText.classList.add("d-none");
         }
 
-        const nuevoUsuario = { nombre, usuario, password };
+        const nuevoUsuario = { nombre, usuario, password, saldo: 0 };
 
         const usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
 
@@ -102,6 +102,12 @@ if (formRegistro) {
     });
 }
 
+//tomar el usuario logeado
+function getUsuarioLogeado() {
+  return JSON.parse(localStorage.getItem("usuarioLogeado"));
+}
+
+
 //Función para logear
 const formLogin = document.getElementById("formulario-login");
 if (formLogin) {
@@ -122,7 +128,6 @@ if (formLogin) {
             return user.usuario === usuario && user.password === password;
         })
 
-
         if (usuarioEncontrado) {
             mostrarLoading();
             errorText.classList.add("d-none");
@@ -139,13 +144,17 @@ if (formLogin) {
 //Función saldo cliente en card de selección en menú
 const cardSelector = document.getElementById("cardSelector");
 if (cardSelector) {
-    function saldoCliente() {
-        const saldo = Number(localStorage.getItem("saldo")) || 0;
-        document.querySelector(".saldo").textContent = 
-            "$" + saldo.toLocaleString("es-CL");
-    }
-
-    saldoCliente();
+    const usuarioLogeado = getUsuarioLogeado();
+    if (usuarioLogeado) {
+        function saldoCliente() {
+            const saldo = usuarioLogeado.saldo || 0;
+            const saldoElement = document.getElementById("saldo");
+            if (saldoElement) {
+            saldoElement.textContent = "$" + saldo.toLocaleString("es-CL");
+            }
+        }
+        saldoCliente();
+    }   
 }
 
 //revisión de usuario logeado
@@ -163,4 +172,115 @@ function logOut(){
     setTimeout(() => {
         window.location.href = "index.html";
     }, 500);
+}  
+/*
+function agregarFilaHistorial(saldo, metodo) {
+    const tabla = document.getElementById("tablaHistorial");
+    const fila = document.createElement("tr");
+
+    fila.innerHTML = `
+        <td>$${saldo.toLocaleString("es-CL")}</td>
+        <td>${metodo}</td>
+    `;
+
+    tabla.appendChild(fila);
+    let historial = JSON.parse(localStorage.getItem("historialDepositos")) || [];
+    historial.push({ saldo: saldo, metodo: metodo });
+    localStorage.setItem("historialDepositos", JSON.stringify(historial));
 }
+    */
+
+//Función para activar card
+function activarCard(saldo){
+    const activa = document.getElementById("cardActiva");
+    const inactiva = document.getElementById("cardInactiva");
+    const spanSaldoActivo = document.getElementById("saldoActivo");
+
+    activa.classList.add("d-none");
+    inactiva.classList.remove("d-none");
+
+     if (spanSaldoActivo) {
+        spanSaldoActivo.textContent = "$" + saldo.toLocaleString("es-CL");
+    }
+}
+
+function obtenerSaldo() {
+  let usuarioLogeado = getUsuarioLogeado();
+  return usuarioLogeado ? usuarioLogeado.saldo : 0;
+}
+
+function actualizarSaldo(nuevoSaldo) {
+    document.querySelectorAll(".saldo").forEach(el => {
+        el.textContent = "$" + nuevoSaldo.toLocaleString("es-CL");
+    });
+}
+
+function actualizarSaldoUsuario(nuevoSaldo) {
+  let usuarios = JSON.parse(localStorage.getItem("usuarios")) || [];
+  let usuarioLogeado = getUsuarioLogeado();
+
+  usuarios = usuarios.map(u => {
+    if (u.usuario === usuarioLogeado.usuario) {
+      u.saldo = nuevoSaldo;
+      usuarioLogeado.saldo = nuevoSaldo;
+    }
+    return u;
+  });
+
+  localStorage.setItem("usuarios", JSON.stringify(usuarios));
+  localStorage.setItem("usuarioLogeado", JSON.stringify(usuarioLogeado));
+}
+
+const formDeposito = document.getElementById("formulario-deposito");
+if (formDeposito) {
+    function realizarDeposito(event) {
+        event.preventDefault();
+        const monto = Number(document.getElementById("montoDeposito").value);
+        const metodo = document.getElementById("metodoPago").value;
+        let usuarioLogeado = getUsuarioLogeado();
+        let saldo = usuarioLogeado ? usuarioLogeado.saldo : 0;
+
+        if (monto <= 1 || metodo === "") {
+            alert("Por favor ingresa un monto válido.");
+            return;
+        }
+     
+        saldo += monto;
+
+        actualizarSaldoUsuario(saldo);  
+        actualizarSaldo(saldo);
+        formDeposito.reset();
+        activarCard(saldo);
+    }
+}
+
+const formRetiro = document.getElementById("formulario-retiro");
+if (formRetiro) {
+
+    function realizarRetiro(event) {
+        event.preventDefault();
+        const monto = Number(document.getElementById("montoRetiro").value);
+        const metodo = document.getElementById("metodoRetiro").value;
+        let usuarioLogeado = getUsuarioLogeado();
+        let saldo = usuarioLogeado ? usuarioLogeado.saldo : 0;
+
+        if (monto <= 0 ||  metodo === "") {
+            alert("Por favor ingresa un monto válido.");
+            return;
+        }
+
+        if (monto > saldo) {
+            alert("No puedes retirar más de tu saldo disponible.");
+            return;
+        }
+        
+        saldo -= monto;
+
+        actualizarSaldoUsuario(saldo);  
+        actualizarSaldo(saldo);
+        //agregarFilaHistorial(saldo, metodo); 
+        formRetiro.reset();
+        activarCard(saldo);
+    }
+}
+

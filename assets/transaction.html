@@ -12,7 +12,7 @@
     <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 
-<body class="main-menu">
+<body class="main-menu" id="cardSelector">
     <button onclick="logOut()" class="btn btn-outline-tertiary positionRight m-2"> Cerrar Sesión <i class="ion-log-out text-yellow me-2"></i></button>
     <div id="loading-screen" class="d-none">
         <div class="carga"></div>
@@ -25,7 +25,21 @@
         <section class="container">
             <div class="row justify-content-center">
                 <div class="col-12 col-md-8 col-lg-6">
-                    
+                    <div class="card-body ">
+                        <div class="container mt-4">
+                        <h4>Historial de transacción!!</h4>
+                        <table class="table table-striped">
+                            <thead class="table-dark">
+                            <tr>
+                                <th scope="col">Saldo</th>
+                                <th scope="col">Método de Pago</th>
+                            </tr>
+                            </thead>
+                            <tbody id="tablaHistorial">
+                            </tbody>
+                        </table>
+                        </div>
+                    </div>
                 </div>
             </div>
         </section>
