@@ -31,5 +31,7 @@ un footer donde se reservan los derechos y por último en algunas pantallas html
     mostrando un mensaje en caso de que el usuario fuerce un retiro mayor al saldo.
 7.- transaction.html: En esta última instancia se mostrara una tabla con los últimos movimientos del cliente indicando si fueron "retiros o depósitos" junto a la fecha, en caso de no contener datos se mostrara la 
     tabla vacia.
+--------------------------------------------------------------------------------------------------------
 
+El proyecto cuenta con la rama main y la rama1.
 
